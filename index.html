@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧餐廳即時定位搜尋器 MVP</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            margin: 0;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 100%;
+            max-width: 440px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+        h1 {
+            font-size: 22px;
+            color: #333;
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+        .input-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #444;
+            font-size: 14px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 8px;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+        .btn-primary {
+            background-color: #007AFF;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0, 122, 255, 0.25);
+        }
+        .btn-success {
+            background-color: #34C759;
+            color: white;
+            box-shadow: 0 4px 10px rgba(52, 199, 89, 0.25);
+        }
+        .btn-outline {
+            background-color: transparent;
+            color: #007AFF;
+            border: 2px solid #007AFF;
+        }
+        .status-box {
+            background-color: #e3f2fd;
+            color: #0d47a1;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        /* 收合清單樣式 */
+        .accordion-section {
+            border: 1px solid #e5e5ea;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+        .accordion-header {
+            background-color: #f2f2f7;
+            padding: 14px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .accordion-content {
+            padding: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            text-align: left;
+            background-color: #fafafa;
+        }
+        .restaurant-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 15px;
+            color: #333;
+        }
+        .restaurant-item:last-child { border-bottom: none; }
+        
+        .result-title {
+            font-size: 30px;
+            color: #FF9500;
+            margin: 20px 0;
+            font-weight: bold;
+        }
+        .location-link {
+            display: block;
+            text-align: center;
+            font-size: 16px;
+            color: #2196F3;
+            text-decoration: none;
+            margin-bottom: 20px;
+            padding: 12px;
+            background-color: #E3F2FD;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card" id="search-section">
+        <h1>🍽️ 智慧定位吃什麼 MVP</h1>
+        
+        <div class="input-group">
+            <label for="keyword-input">想吃什麼類型？(選填)</label>
+            <input type="text" id="keyword-input" value="美食" placeholder="例如：牛肉麵、火鍋、餐廳">
+        </div>
+
+        <button class="btn-primary" onclick="startLocationSearch()">1. 讀取 GPS 並自動抓取店家</button>
+        <div id="status-message" class="status-box"></div>
+
+        <div id="list-section" class="hidden">
+            <div class="accordion-section">
+                <div class="accordion-header" onclick="toggleAccordion()">
+                    <span id="list-count-text">附近商家清單 (共 0 筆)</span>
+                    <span id="arrow-icon">▼</span>
+                </div>
+                <div class="accordion-content" id="accordion-body">
+                    <div id="restaurant-list"></div>
+                </div>
+            </div>
+            <button class="btn-success" style="margin-top: 16px;" onclick="drawRandom()">2. 從上方清單隨機抽取！</button>
+        </div>
+    </div>
+
+    <div class="card hidden" id="result-section">
+        <h2 style="color: #666; margin: 0; font-size: 18px;">今天就決定吃：</h2>
+        <div class="result-title" id="result-name">餐廳名稱</div>
+        <p id="result-address" style="font-size: 14px; color:#888; text-align: left; margin-bottom: 16px;">地址載入中...</p>
+        
+        <a href="#" target="_blank" class="location-link" id="result-map-link">📍 開啟 Google 地圖導航</a>
+        
+        <button class="btn-success" onclick="backToSearch()">太棒了，確認</button>
+        <button class="btn-outline" onclick="drawRandom()">不喜歡，再抽一次</button>
+    </div>
+</div>
+
+<script>
+    let fetchedRestaurants = []; 
+
+    function toggleAccordion() {
+        const body = document.getElementById('accordion-body');
+        const arrow = document.getElementById('arrow-icon');
+        body.classList.toggle('hidden');
+        arrow.innerText = body.classList.contains('hidden') ? '▼' : '▲';
+    }
+
+    // 流程步驟 1：請求裝置 GPS 定位權限
+    function startLocationSearch() {
+        const statusBox = document.getElementById('status-message');
+        statusBox.style.display = 'block';
+        statusBox.innerText = '📡 正在請求 GPS 定位權限...';
+        document.getElementById('list-section').classList.add('hidden');
+
+        if (!navigator.geolocation) {
+            alert('您的裝置或瀏覽器不支援網路定位功能。');
+            statusBox.style.display = 'none';
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                // 資料欄位對接：user_lat, user_lon
+                const user_lat = position.coords.latitude;
+                const user_lon = position.coords.longitude;
+                fetchNearbyRestaurants(user_lat, user_lon);
+            },
+            (error) => {
+                statusBox.style.display = 'none';
+                // 邊界情境 1 的白話錯誤訊息
+                alert('我找不到你在哪裡！請檢查瀏覽器或手機的 GPS 定位權限是否開啟。');
+            },
+            { enableHighAccuracy: true, timeout: 7000 }
+        );
+    }
+
+    // 流程步驟 2：呼叫穩定高可用的 Nominatim API 原地抓取店家
+    function fetchNearbyRestaurants(lat, lon) {
+        // 資料欄位對接：keyword
+        const keyword = document.getElementById('keyword-input').value.trim() || "美食";
+        const statusBox = document.getElementById('status-message');
+        statusBox.innerText = `🔍 定位成功！正在抓取您周邊的「${keyword}」...`;
+
+        const apiUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(keyword)}&lat=${lat}&lon=${lon}&limit=15`;
+
+        fetch(apiUrl)
+            .then(response => response.json())
+            .then(data => {
+                statusBox.style.display = 'none';
+                
+                // 邊界情境 2 處理
+                if (!data || data.length === 0) {
+                    alert("這附近好像沒有符合這個關鍵字的餐廳，要不要換個詞（例如：美食）再試一次？");
+                    return;
+                }
+
+                // 資料欄位對接：封裝成 store_name, store_address 等欄位
+                fetchedRestaurants = data.map((item, index) => {
+                    const cleanName = item.display_name.split(',')[0];
+                    return {
+                        restaurant_id: `rest_${index}`,
+                        store_name: cleanName || "在地特色美食",
+                        store_address: item.display_name,
+                        lat: item.lat,
+                        lon: item.lon
+                    };
+                });
+
+                renderList();
+            })
+            .catch(error => {
+                statusBox.style.display = 'none';
+                alert("即時搜尋失敗，請檢查網路連線或稍後再試！");
+                console.error(error);
+            });
+    }
+
+    // 流程步驟 3：渲染商家清單（項目大於 3 筆自動啟動收合模式）
+    function renderList() {
+        const listContainer = document.getElementById('restaurant-list');
+        const countText = document.getElementById('list-count-text');
+        const accordionBody = document.getElementById('accordion-body');
+        const arrow = document.getElementById('arrow-icon');
+        
+        listContainer.innerHTML = '';
+        countText.innerText = `附近商家清單 (共 ${fetchedRestaurants.length} 筆)`;
+
+        fetchedRestaurants.forEach(r => {
+            listContainer.innerHTML += `
+                <div class="restaurant-item">
+                    <strong>📍 ${r.store_name}</strong>
+                </div>
+            `;
+        });
+
+        // 規則檢核：大於 3 筆自動收合
+        if (fetchedRestaurants.length > 3) {
+            accordionBody.classList.add('hidden');
+            arrow.innerText = '▼';
+        } else {
+            accordionBody.classList.remove('hidden');
+            arrow.innerText = '▲';
+        }
+
+        document.getElementById('list-section').classList.remove('hidden');
+    }
+
+    // 流程步驟 4：同畫面原地切換，盲抽名單
+    function drawRandom() {
+        if(fetchedRestaurants.length === 0) return;
+
+        const randomIndex = Math.floor(Math.random() * fetchedRestaurants.length);
+        const selectedStore = fetchedRestaurants[randomIndex];
+
+        document.getElementById('search-section').classList.add('hidden');
+        document.getElementById('result-section').classList.remove('hidden');
+        
+        document.getElementById('result-name').innerText = selectedStore.store_name;
+        document.getElementById('result-address').innerText = `位置資訊：${selectedStore.store_address}`;
+
+        // 流程步驟 5 / 資料欄位對接：map_url 經緯度深度連結
+        const mapLink = document.getElementById('result-map-link');
+        mapLink.href = `https://www.google.com/maps/search/?api=1&query=${selectedStore.lat},${selectedStore.lon}`;
+    }
+
+    function backToSearch() {
+        document.getElementById('search-section').classList.remove('hidden');
+        document.getElementById('result-section').classList.add('hidden');
+    }
+</script>
+
+</body>
+</html>
