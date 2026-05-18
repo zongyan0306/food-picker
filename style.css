@@ -1,0 +1,104 @@
+body {
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    width: 90%;
+    max-width: 500px;
+    margin: auto;
+    padding: 20px;
+}
+
+/* -----------------------
+   輸入與按鈕
+------------------------*/
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    box-sizing: border-box;
+}
+
+button {
+    margin: 5px;
+    padding: 10px 15px;
+    cursor: pointer;
+    border: none;
+    border-radius: 6px;
+    background: #4cafef;
+    color: white;
+}
+
+/* -----------------------
+   狀態文字
+------------------------*/
+#status-message {
+    margin: 10px;
+    color: #555;
+}
+
+/* -----------------------
+   收合標題
+------------------------*/
+.accordion-header {
+    background: #ddd;
+    padding: 10px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+}
+
+/* -----------------------
+   ⭐ 重點：可滑動清單
+------------------------*/
+#accordion-body {
+    background: #fff;
+    padding: 10px;
+
+    max-height: 300px;   /* 👈 高度限制 */
+    overflow-y: auto;    /* 👈 可滑動 */
+
+    transition: max-height 0.3s ease;
+    border-radius: 0 0 8px 8px;
+}
+
+/* -----------------------
+   收合狀態
+------------------------*/
+.hidden {
+    display: none;
+}
+
+/* -----------------------
+   店家卡片
+------------------------*/
+.restaurant-item {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+.restaurant-item strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+/* -----------------------
+   區塊間距
+------------------------*/
+#list-section {
+    margin-top: 15px;
+}
+
+/* -----------------------
+   結果頁
+------------------------*/
+#result-section {
+    margin-top: 20px;
+}
